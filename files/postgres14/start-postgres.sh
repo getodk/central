@@ -15,6 +15,11 @@ if ! [[ -f "$flag_upgradeCompletedOk" ]]; then
   log "Upgrade to v14 complete."
 fi
 
+# If a previous run of postgres had a messy shutdown, it may have left a stale
+# PID file.  Remove here to prevent pgautoupgrade stalling.
+# See: https://github.com/pgautoupgrade/docker-pgautoupgrade/issues/304
+rm -f "$PGDATA/postmaster.pid"
+
 log "Starting postgres..."
 # call ENTRYPOINT + CMD from parent Docker image
 exec /usr/local/bin/docker-entrypoint.sh postgres "$@"
