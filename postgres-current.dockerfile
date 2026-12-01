@@ -1,4 +1,4 @@
-FROM pgautoupgrade/pgautoupgrade:18.7-trixie
+FROM pgautoupgrade/pgautoupgrade:18.7-trixie@sha256:9629733f68f9226b2bcff9523899ef47bfd73ed7c89bf8877c6b62b77dd0ab5b
 
 COPY files/postgres14/start-postgres.sh /usr/local/bin/
 
