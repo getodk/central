@@ -1,5 +1,8 @@
 name: Close Issues on PR Merge to Next
 
+permissions:
+  contents: read
+
 on:
   pull_request:
     types:
