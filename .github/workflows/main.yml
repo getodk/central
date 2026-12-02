@@ -21,7 +21,7 @@ jobs:
     steps:
     - run: docker --version
     - run: docker compose version
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     - uses: $/.github/actions/relegate-azure-mirrors
     - run: ./test/check-submodules.sh
     - run: ./test/test-build-cron-environ.sh
@@ -36,14 +36,14 @@ jobs:
     timeout-minutes: 2
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     - uses: $/.github/actions/relegate-azure-mirrors
     - run: cd test/envsub && ./run-tests.sh
   test-nginx:
     timeout-minutes: 4
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     - uses: $/.github/actions/relegate-azure-mirrors
     - uses: actions/setup-node@v5
       with:
@@ -70,14 +70,14 @@ jobs:
     timeout-minutes: 2
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     - uses: $/.github/actions/relegate-azure-mirrors
     - run: ./test/test-secrets.sh
   test-service:
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         submodules: true
     - uses: $/.github/actions/relegate-azure-mirrors
@@ -97,7 +97,7 @@ jobs:
     - test-service
     runs-on: ubuntu-24.04 # TODO matrix to run on all expected versions?
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
         fetch-tags: true
@@ -140,7 +140,7 @@ jobs:
       REGISTRY: ghcr.io
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         fetch-tags: true
