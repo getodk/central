@@ -22,6 +22,8 @@ jobs:
     - run: docker --version
     - run: docker compose version
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: ./.github/actions/relegate-azure-mirrors
     - run: ./test/check-submodules.sh
     - run: ./test/test-build-cron-environ.sh
@@ -37,6 +39,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: ./.github/actions/relegate-azure-mirrors
     - run: cd test/envsub && ./run-tests.sh
   test-nginx:
@@ -44,6 +48,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: ./.github/actions/relegate-azure-mirrors
     - uses: actions/setup-node@v5
       with:
@@ -71,6 +77,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: ./.github/actions/relegate-azure-mirrors
     - run: ./test/test-secrets.sh
   test-service:
@@ -79,6 +87,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
+        persist-credentials: false
         submodules: true
     - uses: ./.github/actions/relegate-azure-mirrors
     - uses: actions/setup-node@v5
@@ -101,6 +110,7 @@ jobs:
       with:
         fetch-depth: 0
         fetch-tags: true
+        persist-credentials: false
         submodules: recursive
     - uses: ./.github/actions/relegate-azure-mirrors
 
@@ -144,6 +154,7 @@ jobs:
       with:
         fetch-depth: 0
         fetch-tags: true
+        persist-credentials: false
         submodules: recursive
     - uses: ./.github/actions/relegate-azure-mirrors
     - name: Log into registry ${{ env.REGISTRY }}
