@@ -135,7 +135,7 @@ services:
       options:
         max-file: "30"
   pyxform:
-    image: 'ghcr.io/getodk/pyxform-http:snapshot-fe7f22a-b2d9730'
+    image: 'ghcr.io/getodk/pyxform-http:v5.0.0'
     restart: always
   secrets:
     volumes:
