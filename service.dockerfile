@@ -1,4 +1,4 @@
-ARG node_version=24.20.0
+ARG node_version=26.13.1
 
 
 
@@ -49,7 +49,7 @@ RUN apt-get update \
         gpg \
         cron \
         procps \
-        postgresql-client-14 \
+        postgresql-client-18 \
         netcat-traditional \
         openssl \
     && rm -rf /var/lib/apt/lists/* \
@@ -63,7 +63,6 @@ COPY files/service/scripts/ ./
 COPY files/service/config.json.template /usr/share/odk/
 COPY files/service/crontab /etc/cron.d/odk
 COPY files/service/odk-cmd /usr/bin/
-COPY files/service/with-pgenvblock.pl /usr/bin/
 
 COPY --from=intermediate /tmp/sentry-versions/ ./sentry-versions
 
