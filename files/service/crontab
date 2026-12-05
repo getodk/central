@@ -1,5 +1,6 @@
-0 5 * * * root /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/upload-blobs.sh
-0 4 * * * root /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/purge.sh
-0 3 * * * root /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/run-analytics.sh
-0 2 * * * root /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/process-backlog.sh
-0 1 * * 0 root /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/reap-sessions.sh
+0 5 * * * root >>/proc/1/fd/1 2>>/proc/1/fd/2 /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/upload-blobs.sh
+0 4 * * * root >>/proc/1/fd/1 2>>/proc/1/fd/2 /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/purge.sh
+0 3 * * * root >>/proc/1/fd/1 2>>/proc/1/fd/2 /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/run-analytics.sh
+0 2 * * * root >>/proc/1/fd/1 2>>/proc/1/fd/2 /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/process-backlog.sh
+0 1 * * 0 root >>/proc/1/fd/1 2>>/proc/1/fd/2 /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/odk/reap-sessions.sh
+* * * * * root >>/proc/1/fd/1 2>>/proc/1/fd/2 /usr/odk/cron-exec.pl /dev/shm/cron-environ /usr/bin/bash -c 'echo "helo:stdout"; echo >&2 "helo:stderr"'

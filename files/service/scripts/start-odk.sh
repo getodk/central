@@ -55,9 +55,6 @@ node ./lib/bin/run-migrations
 echo "logging server upgrade.."
 node ./lib/bin/log-upgrade
 
-echo "starting cron.."
-cron -f &
-
 is_cgroup2() {
   [ -f /sys/fs/cgroup/cgroup.controllers ]
 }
@@ -109,6 +106,12 @@ echo "using $WORKER_COUNT worker(s) based on available memory ($MEMTOT).."
 
 # Build cron environ last, so that exported variables can be included.
 ./build-cron-environ.pl >/dev/shm/cron-environ
+
+echo "calling chmod on crontab..."
+chmod 0644 /etc/cron.d/odk
+
+echo "starting cron.. ($$)"
+cron -f &
 
 echo "starting server."
 exec npx --no pm2-runtime ./pm2.config.js

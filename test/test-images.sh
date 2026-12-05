@@ -43,6 +43,9 @@ SYSADMIN_EMAIL=no-reply@getodk.org' > .env
 
 touch ./files/allow-postgres14-upgrade
 
+log "Injecting test cronjob..."
+# TODO
+
 log "Building docker containers (FRONTEND_BUILD_MODE='${FRONTEND_BUILD_MODE-}')..."
 docker compose build --build-arg "FRONTEND_BUILD_MODE=$FRONTEND_BUILD_MODE"
 
@@ -135,5 +138,8 @@ else
   log "!!! Test failed; see above for differences between '< actual' and '> expected'"
   exit 1
 fi
+
+log "Testing cron jobs log to docker container logs..."
+# TODO
 
 log "All OK."
