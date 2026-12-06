@@ -181,6 +181,9 @@ else
   exit 1
 fi
 
+# TODO just debug
+docker compose logs service
+
 log "Testing cron jobs log to docker container logs..."
 if ! docker compose logs service | grep helo:stdout; then
   log "!!! Failed to find cron job logs in stdout"
