@@ -181,17 +181,21 @@ else
   exit 1
 fi
 
-# TODO just debug
-docker compose logs service
-
-log "Testing cron jobs log to docker container logs..."
-if ! docker compose logs service | grep helo:stdout; then
-  log "!!! Failed to find cron job logs in stdout"
-  exit 1
-fi
-if ! docker compose logs service | grep helo:stderr; then
-  log "!!! Failed to find cron job logs in stderr"
-  exit 1
-fi
+log "Waiting for cron logging in docker container logs (this may take a minute)..."
+deadline="$((SECONDS + 60))"
+while true; do
+  if  docker compose logs service | grep helo:stdout &&
+      docker compose logs service | grep helo:stderr; then
+    printf "\n"
+    log "  Expected cron output found in container logs."
+    break
+  elif (( SECONDS > deadline )); then
+    log "!!! Expected cron output not found in service container logs."
+    exit 1
+  else
+    printf "."
+    sleep 1
+  fi
+done
 
 log "All OK."
