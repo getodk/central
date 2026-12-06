@@ -107,10 +107,7 @@ echo "using $WORKER_COUNT worker(s) based on available memory ($MEMTOT).."
 # Build cron environ last, so that exported variables can be included.
 ./build-cron-environ.pl >/dev/shm/cron-environ
 
-echo "calling chmod on crontab..."
-chmod 0644 /etc/cron.d/odk
-
-echo "starting cron.. ($$)"
+echo "starting cron.."
 cron -f &
 
 echo "starting server."
