@@ -182,11 +182,11 @@ else
 fi
 
 log "Testing cron jobs log to docker container logs..."
-if  ! docker compose logs service | grep helo:stdout; then
+if ! docker compose logs service | grep helo:stdout; then
   log "!!! Failed to find cron job logs in stdout"
   exit 1
 fi
-if  ! docker compose logs service | grep helo:stderr; then
+if ! docker compose logs service | grep helo:stderr; then
   log "!!! Failed to find cron job logs in stderr"
   exit 1
 fi
