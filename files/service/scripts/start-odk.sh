@@ -104,10 +104,10 @@ WORKER_COUNT=$(determine_worker_count "$MEMTOT")
 export WORKER_COUNT
 echo "using $WORKER_COUNT worker(s) based on available memory ($MEMTOT).."
 
+echo "starting cron.."
 # Build cron environ last, so that exported variables can be included.
 ./build-cron-environ.pl >/dev/shm/cron-environ
-
-echo "starting cron.."
 cron -f &
+
 echo "starting server."
 exec npx --no pm2-runtime ./pm2.config.js
