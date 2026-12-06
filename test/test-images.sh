@@ -87,7 +87,6 @@ awk \
         print;
       }
 EOF
-exit
 
 log "Building docker containers (FRONTEND_BUILD_MODE='${FRONTEND_BUILD_MODE-}')..."
 docker compose build --build-arg "FRONTEND_BUILD_MODE=$FRONTEND_BUILD_MODE"
@@ -183,6 +182,13 @@ else
 fi
 
 log "Testing cron jobs log to docker container logs..."
-# TODO
+if  ! docker compose logs service | grep helo:stdout; then
+  log "!!! Failed to find cron job logs in stdout"
+  exit 1
+fi
+if  ! docker compose logs service | grep helo:stderr; then
+  log "!!! Failed to find cron job logs in stderr"
+  exit 1
+fi
 
 log "All OK."
