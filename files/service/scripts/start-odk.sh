@@ -109,6 +109,5 @@ echo "using $WORKER_COUNT worker(s) based on available memory ($MEMTOT).."
 
 echo "starting cron.."
 cron -f &
-
 echo "starting server."
 exec npx --no pm2-runtime ./pm2.config.js
