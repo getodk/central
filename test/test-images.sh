@@ -82,7 +82,6 @@ docker compose exec --no-TTY service bash -eu <<'EOF'
   echo "$line" >>/etc/cron.d/odk
 EOF
 
-
 log "Verifying version.txt..."
 case "$FRONTEND_BUILD_MODE" in
   source)     expectedClientHash="$(   cd client && git rev-parse HEAD)"
