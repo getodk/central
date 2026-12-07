@@ -183,9 +183,10 @@ fi
 
 log "Waiting for cron logging in docker container logs (this may take a minute)..."
 deadline="$((SECONDS + 75))" # job repeats every 1 minute; 15 second buffer added
+serviceContainerId="$(docker compose ps --quiet service)"
 while true; do
-  if  docker compose logs service | grep helo:stdout &&
-      docker compose logs service | grep helo:stderr; then
+  if  docker logs "$serviceContainerId"     2>/dev/null | grep helo:stdout &&
+      docker logs "$serviceContainerId" 2>&1 >/dev/null | grep helo:stderr; then
     printf "\n"
     log "  Expected cron output found in container logs."
     break
