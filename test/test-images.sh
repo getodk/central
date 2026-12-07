@@ -182,7 +182,7 @@ else
 fi
 
 log "Waiting for cron logging in docker container logs (this may take a minute)..."
-deadline="$((SECONDS + 60))"
+deadline="$((SECONDS + 75))" # job repeats every 1 minute; 15 second buffer added
 while true; do
   if  docker compose logs service | grep helo:stdout &&
       docker compose logs service | grep helo:stderr; then
