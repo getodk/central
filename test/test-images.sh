@@ -170,8 +170,8 @@ else
   exit 1
 fi
 
-log "Waiting for cron logging in docker container logs (this may take a minute)..."
-deadline="$((SECONDS + 75))" # job repeats every 1 minute; 15 second buffer added
+maxWait="$((SECONDS + 15))" # job repeats every 1 minute; 15 second buffer added
+log "Waiting up to $maxWait for cron logging in docker container logs..."
 serviceContainerId="$(docker compose ps --quiet service)"
 while true; do
   if  docker logs "$serviceContainerId"     2>/dev/null | grep >/dev/null helo:stdout &&
@@ -179,7 +179,7 @@ while true; do
     printf "\n"
     log "  Expected cron output found in container logs."
     break
-  elif (( SECONDS > deadline )); then
+  elif (( SECONDS > maxWait )); then
     printf "\n"
     log "!!! Expected cron output not found in service container logs."
     exit 1
