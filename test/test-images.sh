@@ -180,6 +180,7 @@ while true; do
     log "  Expected cron output found in container logs."
     break
   elif (( SECONDS > deadline )); then
+    printf "\n"
     log "!!! Expected cron output not found in service container logs."
     exit 1
   else
