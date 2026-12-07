@@ -1372,8 +1372,8 @@ function assertSecurityHeaders(res, { csp }) {
   const frameAncestors = expectedCsp.block?.['frame-ancestors'] ||
                     expectedCsp.reportOnly?.['frame-ancestors'];
   switch(frameAncestors) {
-    case 'none': assert.equal(xFrameOptions, 'DENY');       break;
-    case 'self': assert.equal(xFrameOptions, 'SAMEORIGIN'); break;
+    case none: assert.equal(xFrameOptions, 'DENY');       break;
+    case self: assert.equal(xFrameOptions, 'SAMEORIGIN'); break;
     default: throw new Error(`Unsupported frame-ancestors directive: ${frameAncestors}.  Either add support or change to a different value`);
   }
 }
