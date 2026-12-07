@@ -43,56 +43,46 @@ SYSADMIN_EMAIL=no-reply@getodk.org' > .env
 
 touch ./files/allow-postgres14-upgrade
 
-crontab="./files/service/crontab"
-crontabBackup="$(mktemp)"
-revert_crontab() {
-  if [[ -f "$crontabBackup" ]]; then
-    mv "$crontabBackup" "$crontab"
-  fi
-}
-trap revert_crontab EXIT
-log "Injecting test cronjob..."
-mv "$crontab" "$crontabBackup"
-awk \
-    -v bashScript="echo \"helo:stdout\"; echo >&2 \"helo:stderr\"" \
-    -f /dev/stdin \
-    "$crontabBackup" \
-    >"$crontab" \
-    <<'EOF'
-      # copy config from the first job definition found, and replace:
-      #
-      # 1. the schedule with "every minute", and
-      # 2. the final command with some logging
-      #
-      # This should test:
-      #
-      # 1. the user configured to execute jobs
-      # 2. cron-exec & cron-environ
-      # 3. that logging reaches the service docker container's logs
-
-      # Inject the test job by copying the config of the first job
-      # definition found.
-      !testJobPrinted &&
-          NF > 6 &&
-          $0 !~ /^[[:space:]]*($|#|[^[:space:]]+=)/ {
-        printf("* * * * * ");
-        for(i=6; i<NF; ++i) printf("%s ", $i);
-
-        printf("/usr/bin/bash -c '%s'\n", bashScript);
-        testJobPrinted = 1
-      }
-
-      # Print every line in the original file.
-      {
-        print;
-      }
-EOF
-
 log "Building docker containers (FRONTEND_BUILD_MODE='${FRONTEND_BUILD_MODE-}')..."
 docker compose build --build-arg "FRONTEND_BUILD_MODE=$FRONTEND_BUILD_MODE"
 
 log "Starting containers..."
 docker compose up --detach
+
+log "Injecting cron test job into service container..."
+crontab="/etc/cron.d/odk"
+# Create a new cron job, copying config from the first job
+# definition found, and replacing:
+#
+# 1. the schedule with "every minute", and
+# 2. the final command with some logging
+#
+# This should test:
+#
+# 1. the user configured to execute jobs
+# 2. cron-exec & cron-environ
+# 3. that logging reaches the service docker container's logs
+docker compose exec --no-tty service bash -eu <<'EOF'
+  line="$(
+    awk '
+      # Inject the test job by copying the config of the first job
+      # definition found.
+      NF > 6 && $0 !~ /^[[:space:]]*($|#|[^[:space:]]+=)/ {
+        printf("* * * * * ");
+        for(i=6; i<NF; ++i) printf("%s ", $i);
+
+        printf("/usr/bin/bash -c \"echo helo:stdout; echo >&2 helo:stderr\"\n");
+        exit
+      }
+    ' /etc/cron.d/odk
+  )"
+  if [[ -z "$line" ]]; then
+    echo "!!! Failed to generate cron job line."
+    exit 1
+  fi
+  echo "$line" >>/etc/cron.d/odk
+EOF
+
 
 log "Verifying version.txt..."
 case "$FRONTEND_BUILD_MODE" in
