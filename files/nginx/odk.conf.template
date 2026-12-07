@@ -89,6 +89,10 @@ map $arg_st $formwrapper_frame_ancestors {
   ~.+     "*";
   default "'self'";
 }
+map $arg_st $formwrapper_xframe_options {
+  ~.+     "";
+  default "SAMEORIGIN";
+}
 
 # Note: using $request_uri here remains safe while percent-encodings are not
 # normalised in frontend URLs.  Tracked at https://github.com/getodk/central/issues/1532
@@ -112,11 +116,19 @@ map $spa_name $spa_csp {
   default
     "default-src 'report-sample' 'none'; connect-src 'self' ${SENTRY_DSN_FRONTEND_ROOT} https://api.pwnedpasswords.com https://translate.google.com https://translate.googleapis.com; font-src 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://getodk.github.io/central/; img-src data: https:; manifest-src 'self'; media-src 'none'; object-src 'none'; script-src 'report-sample' 'self'; style-src 'report-sample' 'self'; style-src-attr 'unsafe-inline'; worker-src 'report-sample' blob:; report-uri /csp-report";
 }
+map $spa_name $spa_xframe_options {
+  form-wrapper $formwrapper_xframe_options;
+  default      NONE;
+}
 
 map $upstream_http_content_security_policy $central_backend_csp {
   # pass through any Content-Security-Policy received from upstream services (central-backend, enketo)
   ""      "default-src 'report-sample' 'none'; form-action 'self'; frame-ancestors 'self'; img-src http://${DOMAIN}/favicon.ico; report-uri /csp-report";
   default $upstream_http_content_security_policy;
+}
+map $upstream_http_content_security_policy $central_backend_xframe_options {
+  ""      SAMEORIGIN;
+  default $upstream_http_xframe_options;
 }
 
 server {
@@ -206,6 +218,7 @@ server {
   location ~ ^/v\d {
     proxy_hide_header Content-Security-Policy;
     add_header Content-Security-Policy $central_backend_csp always;
+    add_header X-Frame-Options $central_backend_xframe_options always;
 
     include /usr/share/odk/nginx/common-headers.conf;
 
@@ -235,6 +248,7 @@ server {
     try_files $uri $uri/ "$spa_html$is_args$args";
 
     add_header Content-Security-Policy "$spa_csp" always;
+    add_header X-Frame-Options "$spa_xframe_options" always;
 
     include /usr/share/odk/nginx/common-headers.conf;
   }
