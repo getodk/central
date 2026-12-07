@@ -169,16 +169,17 @@ else
   exit 1
 fi
 
-maxWait="$((SECONDS + 60 + 15))" # job repeats every 1 minute; 15 second buffer added
+maxWait="$((60 + 15))" # job repeats every 1 minute; 15 second buffer added
 log "Waiting up to $maxWait for cron logging in docker container logs..."
 serviceContainerId="$(docker compose ps --quiet service)"
+deadline="$(( SECONDS + maxWait ))"
 while true; do
   if  docker logs "$serviceContainerId"     2>/dev/null | grep >/dev/null helo:stdout &&
       docker logs "$serviceContainerId" 2>&1 >/dev/null | grep >/dev/null helo:stderr; then
     printf "\n"
     log "  Expected cron output found in container logs."
     break
-  elif (( SECONDS > maxWait )); then
+  elif (( SECONDS > deadline )); then
     printf "\n"
     log "!!! Expected cron output not found in service container logs."
     exit 1
