@@ -169,7 +169,7 @@ else
   exit 1
 fi
 
-maxWait="$((SECONDS + 15))" # job repeats every 1 minute; 15 second buffer added
+maxWait="$((SECONDS + 60 + 15))" # job repeats every 1 minute; 15 second buffer added
 log "Waiting up to $maxWait for cron logging in docker container logs..."
 serviceContainerId="$(docker compose ps --quiet service)"
 while true; do
