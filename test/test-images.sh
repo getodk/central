@@ -61,7 +61,7 @@ log "Injecting cron test job into service container..."
 # 1. the user which is configured to execute jobs
 # 2. cron-exec & cron-environ
 # 3. that logging reaches the service docker container's logs
-docker compose exec --no-tty service bash -eu <<'EOF'
+docker compose exec --no-TTY service bash -eu <<'EOF'
   line="$(
     awk '
       # Inject the test job by copying the config of the first job
