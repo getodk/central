@@ -50,7 +50,6 @@ log "Starting containers..."
 docker compose up --detach
 
 log "Injecting cron test job into service container..."
-crontab="/etc/cron.d/odk"
 # Create a new cron job, copying config from the first job
 # definition found, and replacing:
 #
@@ -59,7 +58,7 @@ crontab="/etc/cron.d/odk"
 #
 # This should test:
 #
-# 1. the user configured to execute jobs
+# 1. the user which is configured to execute jobs
 # 2. cron-exec & cron-environ
 # 3. that logging reaches the service docker container's logs
 docker compose exec --no-tty service bash -eu <<'EOF'
