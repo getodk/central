@@ -1378,7 +1378,7 @@ function assertSecurityHeaders(res, { csp }) {
   switch(frameAncestors) {
     case none: assert.equal(xFrameOptions, 'DENY');       break;
     case self: assert.equal(xFrameOptions, 'SAMEORIGIN'); break;
-    case '*':  assert.isUndefined(xFrameOptions);         break;
+    case '*':  assert.isNull(xFrameOptions);              break;
     default: throw new Error(`Unsupported frame-ancestors directive: ${frameAncestors}.  Either add support or change to a different value`);
   }
 }
