@@ -118,7 +118,7 @@ map $spa_name $spa_csp {
 }
 map $spa_name $spa_xframe_options {
   form-wrapper $formwrapper_xframe_options;
-  default      NONE;
+  default      DENY;
 }
 
 map $upstream_http_content_security_policy $central_backend_csp {
