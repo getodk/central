@@ -852,6 +852,23 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     assertSecurityHeaders(res, { csp:'backend-unmodified' });
   });
 
+  it('Backend headers should not be overwritten on 304 response', async () => {
+    // when
+    const res1 = await apiFetch('/v1/etag-headers');
+    // then
+    assert.equal(res1.status, 200);
+    assert.equal(await res1.text(), 'OK');
+    assertSecurityHeaders(res1, { csp:'backend-unmodified' });
+
+    // when
+    const res2 = await apiFetch('/v1/etag-headers', { headers:{ 'if-none-match':'some-etag' } });
+    // then
+    assert.equal(res2.status, 304);
+    assert.equal(await res2.text(), '');
+    assert.isNull(res2.headers.get('Content-Security-Policy'));
+    assert.isNull(res2.headers.get('Content-Security-Policy-Report-Only'));
+  });
+
   it('should set x-forwarded-proto header to "https"', async () => {
     // when
     const res = await apiFetch('/v1/reflect-headers');

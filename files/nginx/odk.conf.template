@@ -113,10 +113,15 @@ map $spa_name $spa_csp {
     "default-src 'report-sample' 'none'; connect-src 'self' ${SENTRY_DSN_FRONTEND_ROOT} https://api.pwnedpasswords.com https://translate.google.com https://translate.googleapis.com; font-src 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://getodk.github.io/central/; img-src data: https:; manifest-src 'self'; media-src 'none'; object-src 'none'; script-src 'report-sample' 'self'; style-src 'report-sample' 'self'; style-src-attr 'unsafe-inline'; worker-src 'report-sample' blob:; report-uri /csp-report";
 }
 
-map $upstream_http_content_security_policy $central_backend_csp {
+map $upstream_http_content_security_policy $_central_backend_csp {
   # pass through any Content-Security-Policy received from upstream services (central-backend, enketo)
   ""      "default-src 'report-sample' 'none'; form-action 'self'; frame-ancestors 'self'; img-src http://${DOMAIN}/favicon.ico; report-uri /csp-report";
   default $upstream_http_content_security_policy;
+}
+map $status $central_backend_csp {
+  # revert to upstream's CSP headers for 304 responses
+  304     $upstream_http_content_security_policy;
+  default $_central_backend_csp;
 }
 
 server {
