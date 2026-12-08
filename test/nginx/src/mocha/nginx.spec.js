@@ -1373,8 +1373,7 @@ function assertSecurityHeaders(res, { csp }) {
     return assert.equal(xFrameOptions, 'NOTE:FROM-BACKEND');
   }
 
-  const frameAncestors = expectedCsp.block?.['frame-ancestors'] ||
-                    expectedCsp.reportOnly?.['frame-ancestors'];
+  const frameAncestors = expectedCsp.block?.['frame-ancestors'];
   switch(frameAncestors) {
     case none: assert.equal(xFrameOptions, 'DENY');       break;
     case self: assert.equal(xFrameOptions, 'SAMEORIGIN'); break;
