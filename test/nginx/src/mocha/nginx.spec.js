@@ -870,8 +870,8 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       [
         '/v1/etag-headers/diff-on-304',
         res2 => {
-          assert.equal(res2.headers.get('304-csp'));
-          assert.equal(res2.headers.get('304-report-only'));
+          assert.equal(res2.headers.get('Content-Security-Policy'),             '304-csp');
+          assert.equal(res2.headers.get('Content-Security-Policy-Report-Only'), '304-report-only');
         },
       ],
     ].forEach(([ path, assert304headers ]) => {
