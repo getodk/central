@@ -217,7 +217,9 @@ server {
 
   # central-backend
   location ~ ^/v\d {
+    # Strip and re-add headers which backend is allowed to define:
     proxy_hide_header Content-Security-Policy;
+    proxy_hide_header X-Frame-Options;
     add_header Content-Security-Policy $central_backend_csp always;
     add_header X-Frame-Options $central_backend_x_frame_options always;
 
