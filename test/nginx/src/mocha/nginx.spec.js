@@ -884,7 +884,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
         assertSecurityHeaders(res1, { csp:'backend-unmodified' });
 
         // when
-        const res2 = await apiFetch('/v1/etag-headers', { headers:{ 'if-none-match':'some-etag' } });
+        const res2 = await apiFetch(path, { headers:{ 'if-none-match':'some-etag' } });
         // then
         assert.equal(res2.status, 304);
         assert.equal(await res2.text(), '');
