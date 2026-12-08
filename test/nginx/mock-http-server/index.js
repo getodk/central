@@ -115,7 +115,7 @@ app.get('/v1/broken-stream', (req, res) => {
 app.get('/v1/etag-headers', (req, res) => {
   const someEtag = 'some-etag';
 
-  if(req.get('If-None-Match') === someEtag)) return res.sendStatus(304);
+  if(req.get('If-None-Match') === someEtag) return res.sendStatus(304);
 
   res.set('ETag', someEtag);
   res.set('Content-Security-Policy',             `NOTE:FROM-BACKEND:block`);
