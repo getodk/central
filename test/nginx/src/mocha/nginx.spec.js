@@ -959,6 +959,23 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     });
 
     [
+      '/enketo-passthrough/single/4af545d2ca0ed204b014e01a448c7a7449f7fe566e2547d16af4b90d56eba855?st=n5kCNKArC68sOMWUT%249By1mZqcuGJEn1CcITorrnRHRa2zzp5qKpuO8vbdHbhZNC&parentWindowOrigin=https%3A%2F%2Fstaging.getodk.cloud',
+
+      // fake public-access form URLs; ideally they would be detected correctly, but nginx's query param name matching is case-insensitive
+      '/enketo-passthrough/single/4af545d2ca0ed204b014e01a448c7a7449f7fe566e2547d16af4b90d56eba855?sT=n5kCNKArC68sOMWUT%249By1mZqcuGJEn1CcITorrnRHRa2zzp5qKpuO8vbdHbhZNC&parentWindowOrigin=https%3A%2F%2Fstaging.getodk.cloud',
+    ].forEach(path => {
+      it(`should add specific Content Security Policy restrictions for public-access enketo path: ${path}`, async () => {
+        // when
+        const res = await apiFetch(path);
+
+        // then
+        assert.equal(res.status, 200);
+        assert.equal(await res.text(), 'TODO: expected enketo page content');
+        assertSecurityHeaders(res, { csp:'enketo-publicAccess' });
+      });
+    });
+
+    [
       '/projects/1/forms/MarkdownExamples', // no /preview
       '/projects/1/forms/preview/perview', // misspelt preview
       '/projects/3/forms/preview', // form named "preview", but not the actual preview path
