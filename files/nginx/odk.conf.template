@@ -235,16 +235,13 @@ server {
     try_files $uri $uri/ =404;
 
     add_header Content-Security-Policy "$spa_csp" always;
-
     include /usr/share/odk/nginx/common-headers.conf;
   }
-  # central-frontend
   location / {
     root /usr/share/nginx/html;
     try_files $uri $uri/ "$spa_html$is_args$args";
 
     add_header Content-Security-Policy "$spa_csp" always;
-
     include /usr/share/odk/nginx/common-headers.conf;
   }
 
