@@ -1189,6 +1189,16 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
 
         // then
         assert.equal(res.status, 404);
+        assert.equal(await res.text(), [
+          '<html>',
+          '<head><title>404 Not Found</title></head>',
+          '<body>',
+          '<center><h1>404 Not Found</h1></center>',
+          '<hr><center>nginx</center>',
+          '</body>',
+          '</html>',
+          '',
+        ].join('\r\n'));
         // and
         assertCacheStrategyApplied(res, null);
       });
