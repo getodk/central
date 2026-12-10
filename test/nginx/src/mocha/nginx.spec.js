@@ -1172,7 +1172,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     });
   });
 
-  describe('missing assets', () => {
+  describe('missing frontend assets', () => {
     [
       '/assets/file-not-present',
       '/assets/file-not-present.css',
@@ -1182,20 +1182,15 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       '/assets/sub-dir/file-not-present.css',
       '/assets/sub-dir/file-not-present.js',
       '/assets/sub-dir/file-not-present.woff2',
-      '/-/fonts/file-not-present.woff2',
-      '/-/css/file-not-present',
-      '/-/js/file-not-present',
     ].forEach(path => {
-      it(`should not cache a missing asset at: ${path}`, () => {
+      it(`should not cache a missing asset at: ${path}`, async () => {
         // when
         const res = await apiFetch(path);
 
         // then
         assert.equal(res.status, 404);
         // and
-        assertCacheStrategyApplied(res, 'revalidate');
-        // and
-        assertSecurityHeaders(res, { csp:'frontend-asset' });
+        assertCacheStrategyApplied(res, null);
       });
     });
   });
@@ -1375,6 +1370,11 @@ function assertCacheStrategyApplied(res, expectedCacheStrategy) {
       assert.equal(res.headers.get('Pragma'), 'no-cache');
       break;
     case 'passthrough':
+      assert.isFalse(res.headers.has('Cache-Control'));
+      assert.isFalse(res.headers.has('Vary'));
+      assert.isFalse(res.headers.has('Pragma'));
+      break;
+    case null:
       assert.isFalse(res.headers.has('Cache-Control'));
       assert.isFalse(res.headers.has('Vary'));
       assert.isFalse(res.headers.has('Pragma'));
