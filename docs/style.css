@@ -11,7 +11,7 @@ p {
 }
 
 a, a:hover {
-  color: #0c7bd1;
+  color: #0a80a3;
   text-decoration: none;
 }
 
@@ -20,12 +20,6 @@ a {
 }
 
 a:hover, a:active, a:focus {
-  outline: none;
-}
-
-a:focus {
-  background-color: rgba(0, 0, 0, 0.06);
-  color: #23527c;
   text-decoration: underline;
 }
 
