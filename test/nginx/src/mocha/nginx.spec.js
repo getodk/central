@@ -1172,6 +1172,34 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     });
   });
 
+  describe('missing assets', () => {
+    [
+      '/assets/file-not-present',
+      '/assets/file-not-present.css',
+      '/assets/file-not-present.js',
+      '/assets/file-not-present.woff2',
+      '/assets/sub-dir/file-not-present',
+      '/assets/sub-dir/file-not-present.css',
+      '/assets/sub-dir/file-not-present.js',
+      '/assets/sub-dir/file-not-present.woff2',
+      '/-/fonts/file-not-present.woff2',
+      '/-/css/file-not-present',
+      '/-/js/file-not-present',
+    ].forEach(path => {
+      it(`should not cache a missing asset at: ${path}`, () => {
+        // when
+        const res = await apiFetch(path);
+
+        // then
+        assert.equal(res.status, 404);
+        // and
+        assertCacheStrategyApplied(res, 'revalidate');
+        // and
+        assertSecurityHeaders(res, { csp:'frontend-asset' });
+      });
+    });
+  });
+
   describe('CSP reports', () => {
     beforeEach(() => Promise.all([
       resetSentryMock(),
