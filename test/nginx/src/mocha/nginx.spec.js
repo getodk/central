@@ -1172,6 +1172,39 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     });
   });
 
+  describe('missing frontend assets', () => {
+    [
+      '/assets/file-not-present',
+      '/assets/file-not-present.css',
+      '/assets/file-not-present.js',
+      '/assets/file-not-present.woff2',
+      '/assets/sub-dir/file-not-present',
+      '/assets/sub-dir/file-not-present.css',
+      '/assets/sub-dir/file-not-present.js',
+      '/assets/sub-dir/file-not-present.woff2',
+    ].forEach(path => {
+      it(`should not cache a missing asset at: ${path}`, async () => {
+        // when
+        const res = await apiFetch(path);
+
+        // then
+        assert.equal(res.status, 404);
+        assert.equal(await res.text(), [
+          '<html>',
+          '<head><title>404 Not Found</title></head>',
+          '<body>',
+          '<center><h1>404 Not Found</h1></center>',
+          '<hr><center>nginx</center>',
+          '</body>',
+          '</html>',
+          '',
+        ].join('\r\n'));
+        // and
+        assertCacheStrategyApplied(res, null);
+      });
+    });
+  });
+
   describe('CSP reports', () => {
     beforeEach(() => Promise.all([
       resetSentryMock(),
@@ -1347,6 +1380,11 @@ function assertCacheStrategyApplied(res, expectedCacheStrategy) {
       assert.equal(res.headers.get('Pragma'), 'no-cache');
       break;
     case 'passthrough':
+      assert.isFalse(res.headers.has('Cache-Control'));
+      assert.isFalse(res.headers.has('Vary'));
+      assert.isFalse(res.headers.has('Pragma'));
+      break;
+    case null:
       assert.isFalse(res.headers.has('Cache-Control'));
       assert.isFalse(res.headers.has('Vary'));
       assert.isFalse(res.headers.has('Pragma'));
