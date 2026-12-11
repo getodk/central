@@ -16,6 +16,7 @@ This changelog lists changes to operations infrastructure, i.e., code changes to
 
 ## 2026.4.1
 
+- Fix blob upload to S3 (getodk/central#2409, getodk/central#2410)
 - Improve special character handling in templated variable values (getodk/central#2408)
 
 ## 2026.4.0
