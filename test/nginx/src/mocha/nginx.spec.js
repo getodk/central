@@ -88,6 +88,63 @@ const csp_formWrapperBase = {
   }),
 };
 
+const csp_enketoBase = {
+  block: allowGoogleTranslate({
+    'default-src': [
+      reportSample,
+      none,
+    ],
+    'connect-src': [
+      self,
+      'blob:',
+      'https://maps.googleapis.com/',
+      'https://maps.google.com/',
+      'https://maps.gstatic.com/mapfiles/',
+      'https://fonts.gstatic.com/',
+      'https://fonts.googleapis.com/',
+    ],
+    'font-src': [
+      self,
+      'https://fonts.gstatic.com/',
+    ],
+    'form-action': self,
+    'frame-ancestors': none,
+    'frame-src': none,
+    'img-src': [
+      'data:',
+      'blob:',
+      'jr:',
+      self,
+      'https://maps.google.com/maps/',
+      'https://maps.gstatic.com/mapfiles/',
+      'https://maps.googleapis.com/maps/',
+      'https://tile.openstreetmap.org/',
+    ],
+    'manifest-src': none,
+    'media-src': [
+      'blob:',
+      'jr:',
+      self,
+    ],
+    'object-src': none,
+    'script-src': [
+      reportSample,
+      unsafeInline,
+      self,
+      'https://maps.googleapis.com/maps/api/js/',
+      'https://maps.google.com/maps/',
+      'https://maps.google.com/maps-api-v3/api/js/',
+    ],
+    'style-src': [
+      unsafeInline,
+      self,
+      'https://fonts.googleapis.com/css',
+    ],
+    'style-src-attr': unsafeInline,
+    'report-uri': '/csp-report',
+  }),
+};
+
 const contentSecurityPolicies = {
   'backend-strict': {
     block: {
@@ -158,61 +215,19 @@ const contentSecurityPolicies = {
       'report-uri':     '/csp-report',
     }),
   },
-  enketo: {
-    block: allowGoogleTranslate({
-      'default-src': [
-        reportSample,
-        none,
-      ],
-      'connect-src': [
-        self,
-        'blob:',
-        'https://maps.googleapis.com/',
-        'https://maps.google.com/',
-        'https://maps.gstatic.com/mapfiles/',
-        'https://fonts.gstatic.com/',
-        'https://fonts.googleapis.com/',
-      ],
-      'font-src': [
-        self,
-        'https://fonts.gstatic.com/',
-      ],
-      'form-action': self,
+  'enketo-general': {
+    ...csp_enketoBase,
+    block: {
+      ...csp_enketoBase.block,
       'frame-ancestors': self,
-      'frame-src': none,
-      'img-src': [
-        'data:',
-        'blob:',
-        'jr:',
-        self,
-        'https://maps.google.com/maps/',
-        'https://maps.gstatic.com/mapfiles/',
-        'https://maps.googleapis.com/maps/',
-        'https://tile.openstreetmap.org/',
-      ],
-      'manifest-src': none,
-      'media-src': [
-        'blob:',
-        'jr:',
-        self,
-      ],
-      'object-src': none,
-      'script-src': [
-        reportSample,
-        unsafeInline,
-        self,
-        'https://maps.googleapis.com/maps/api/js/',
-        'https://maps.google.com/maps/',
-        'https://maps.google.com/maps-api-v3/api/js/',
-      ],
-      'style-src': [
-        unsafeInline,
-        self,
-        'https://fonts.googleapis.com/css',
-      ],
-      'style-src-attr': unsafeInline,
-      'report-uri': '/csp-report',
-    }),
+    },
+  },
+  'enketo-publicAccess': {
+    ...csp_enketoBase,
+    block: {
+      ...csp_enketoBase.block,
+      'frame-ancestors': '*',
+    },
   },
   'form-wrapper-general': { // web-forms, and the enketo iframe owner
     ...csp_formWrapperBase,
@@ -592,7 +607,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       // then
       assert.equal(res.status, 200);
       assert.equal(await res.text(), 'OK');
-      assertSecurityHeaders(res, { csp:'enketo' });
+      assertSecurityHeaders(res, { csp:'enketo-general' });
 
       // and
       await assertEnketoReceived(
@@ -689,7 +704,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       // then
       assert.equal(res.status, 200);
       assert.equal(await res.text(), 'OK');
-      assertSecurityHeaders(res, { csp:'enketo' });
+      assertSecurityHeaders(res, { csp:'enketo-general' });
 
       // and
       await assertEnketoReceived(
@@ -1167,7 +1182,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, expectedCacheStrategy);
           // and
-          assertSecurityHeaders(res, { csp:'enketo' });
+          assertSecurityHeaders(res, { csp:'enketo-general' });
         });
       });
 
@@ -1183,7 +1198,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, 'single-use');
           // and
-          assertSecurityHeaders(res, { csp:'enketo' });
+          assertSecurityHeaders(res, { csp:'enketo-general' });
         });
       });
     });
