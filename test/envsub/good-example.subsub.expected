@@ -1,0 +1,20 @@
+# Alone:
+${SUBVAL_1}
+
+# end of line
+Simple value: ${SUBVAL_1}
+
+# Missing curlies:
+Should not be substituted: $SIMPLE
+
+# Start of line:
+${SUBVAL_1} and then more content.
+
+# This is not a sub variable:
+$simple
+
+# Two values on the same line:
+first: ${SUBVAL_2}, second: hi!
+
+# Two values on the same line, both repeated:
+first: ${SUBVAL_2}, ${SUBVAL_2}, ${SUBVAL_2}, second: hi hi!

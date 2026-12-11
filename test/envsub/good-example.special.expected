@@ -1,0 +1,20 @@
+# Alone:
+p&ssw0r/!$"'
+
+# end of line
+Simple value: p&ssw0r/!$"'
+
+# Missing curlies:
+Should not be substituted: $SIMPLE
+
+# Start of line:
+p&ssw0r/!$"' and then more content.
+
+# This is not a sub variable:
+$simple
+
+# Two values on the same line:
+first: p&ssw0r/!$"', second: p&ssw0r/!$"'!
+
+# Two values on the same line, both repeated:
+first: p&ssw0r/!$"', p&ssw0r/!$"', p&ssw0r/!$"', second: p&ssw0r/!$"' p&ssw0r/!$"'!
