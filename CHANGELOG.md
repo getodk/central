@@ -14,6 +14,10 @@ This changelog lists changes to operations infrastructure, i.e., code changes to
   * [packages/xpath](https://github.com/getodk/central-frontend/tree/master/packages/xpath/CHANGELOG.md)
 </details>
 
+## 2026.4.1
+
+- Fix blob upload to S3 (getodk/central#2409, getodk/central#2410)
+
 ## 2026.4.0
 
 - Upgrade PostgreSQL version to v18 (getodk/central#2285)
