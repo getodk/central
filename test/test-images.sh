@@ -49,6 +49,39 @@ docker compose build --build-arg "FRONTEND_BUILD_MODE=$FRONTEND_BUILD_MODE"
 log "Starting containers..."
 docker compose up --detach
 
+log "Injecting cron test job into service container..."
+# Create a new cron job, copying config from the first job
+# definition found, and replacing:
+#
+# 1. the schedule with "every minute", and
+# 2. the final command with some logging
+#
+# This should test:
+#
+# 1. the user which is configured to execute jobs
+# 2. cron-exec & cron-environ
+# 3. that logging reaches the service docker container's logs
+docker compose exec --no-TTY service bash -eu <<'EOF'
+  line="$(
+    awk '
+      # Inject the test job by copying the config of the first job
+      # definition found.
+      NF > 6 && $0 !~ /^[[:space:]]*($|#|[^[:space:]]+=)/ {
+        printf("* * * * * ");
+        for(i=6; i<NF; ++i) printf("%s ", $i);
+
+        printf("/usr/bin/bash -c \"echo helo:stdout; echo >&2 helo:stderr\"\n");
+        exit
+      }
+    ' /etc/cron.d/odk
+  )"
+  if [[ -z "$line" ]]; then
+    echo "!!! Failed to generate cron job line."
+    exit 1
+  fi
+  echo "$line" >>/etc/cron.d/odk
+EOF
+
 log "Verifying version.txt..."
 case "$FRONTEND_BUILD_MODE" in
   source)     expectedClientHash="$(   cd client && git rev-parse HEAD)"
@@ -135,5 +168,25 @@ else
   log "!!! Test failed; see above for differences between '< actual' and '> expected'"
   exit 1
 fi
+
+maxWait="$((60 + 15))" # job repeats every 1 minute; 15 second buffer added
+log "Waiting up to $maxWait for cron logging in docker container logs..."
+serviceContainerId="$(docker compose ps --quiet service)"
+deadline="$(( SECONDS + maxWait ))"
+while true; do
+  if  docker logs "$serviceContainerId"     2>/dev/null | grep >/dev/null helo:stdout &&
+      docker logs "$serviceContainerId" 2>&1 >/dev/null | grep >/dev/null helo:stderr; then
+    printf "\n"
+    log "  Expected cron output found in container logs."
+    break
+  elif (( SECONDS > deadline )); then
+    printf "\n"
+    log "!!! Expected cron output not found in service container logs."
+    exit 1
+  else
+    printf "."
+    sleep 1
+  fi
+done
 
 log "All OK."
