@@ -970,7 +970,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
 
         // then
         assert.equal(res.status, 200);
-        assert.equal(await res.text(), 'TODO: expected enketo page content');
+        assert.equal(await res.text(), 'OK');
         assertSecurityHeaders(res, { csp:'enketo-publicAccess' });
       });
     });
