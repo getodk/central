@@ -1398,6 +1398,7 @@ function assertSecurityHeaders(res, { csp }) {
   assert.equal(res.headers.get('Strict-Transport-Security'), 'max-age=63072000');
   assert.equal(res.headers.get('X-Frame-Options'), 'SAMEORIGIN');
   assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(res.headers.get('X-Robots-Tag'), 'none');
 
 
   const expectedCsp = contentSecurityPolicies[csp];
