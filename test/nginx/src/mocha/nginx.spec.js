@@ -689,14 +689,14 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
   });
 
   [
-    '/-/thanks',
-    '/-/connection',
-    '/-/login',
-    '/-/logout',
-    '/-/api',
-    '/-/preview',
-    '/-/edit/enketoid',
-  ].forEach(path => {
+    [ '/-/thanks',        'enketo-publicAccess' ],
+    [ '/-/connection',    'enketo-general' ],
+    [ '/-/login',         'enketo-general' ],
+    [ '/-/logout',        'enketo-general' ],
+    [ '/-/api',           'enketo-general' ],
+    [ '/-/preview',       'enketo-general' ],
+    [ '/-/edit/enketoid', 'enketo-general' ],
+  ].forEach(([ path, expectedCsp ]) => {
     it(`should not redirect ${path} to central-frontend`, async () => {
       // when
       const res = await apiFetch(path);
@@ -704,7 +704,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       // then
       assert.equal(res.status, 200);
       assert.equal(await res.text(), 'OK');
-      assertSecurityHeaders(res, { csp:'enketo-general' });
+      assertSecurityHeaders(res, { csp:expectedCsp });
 
       // and
       await assertEnketoReceived(
@@ -1153,6 +1153,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       [ '/-/locales/build/en/translation-combined.json',   'revalidate', 'enketo-general' ],
       [ '/-/transform/xform/some-id',                      'single-use', 'enketo-general' ],
       [ '/-/submission/max-size/some-id',                  'single-use', 'enketo-general' ],
+      [ '/-/thanks',                                       'single-use', 'enketo-publicAccess' ],
       [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH',            'revalidate', 'enketo-general' ], // offline Form
       [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH?st=ieLWu5eDOZlx5LgYmigfSVo2tDVAyca3gaZs%24t3qJcPBLJmrnmzkzw5rH9pl%21OaJ',
                                                            'revalidate', 'enketo-publicAccess' ], // offline public Form
