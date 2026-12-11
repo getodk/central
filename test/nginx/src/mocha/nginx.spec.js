@@ -1182,7 +1182,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, expectedCacheStrategy);
           // and
-          assertSecurityHeaders(res, { csa:expectedCsp });
+          assertSecurityHeaders(res, { csp:expectedCsp });
         });
       });
 
@@ -1198,7 +1198,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, 'single-use');
           // and
-          assertSecurityHeaders(res, { csp:'enketo-general' });
+          assertSecurityHeaders(res, { csp:expectedCsp });
         });
       });
     });
