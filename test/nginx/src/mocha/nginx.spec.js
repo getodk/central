@@ -1138,38 +1138,38 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
 
   describe('enketo caching', () => {
     [
-      [ '/-/preview/some-id',                              'single-use' ],
-      [ '/-/fonts/OpenSans-Bold-webfont.woff',             'revalidate' ],
-      [ '/-/fonts/OpenSans-Regular-webfont.woff',          'revalidate' ],
-      [ '/-/fonts/fontawesome-webfont.woff?v=4.6.2',       'immutable'  ],
-      [ '/-/css/theme-kobo.css',                           'revalidate' ],
-      [ '/-/js/build/enketo-webform.js',                   'revalidate' ],
-      [ '/-/js/build/chunks/chunk-BKEADX6Q.js',            'immutable'  ],
-      [ '/-/js/build/chunks/chunk-Q3Q473PS.js',            'immutable'  ],
-      [ '/-/js/build/chunks/chunk-3RPRB7E5.js',            'immutable'  ],
-      [ '/-/css/theme-kobo.print.css',                     'revalidate' ],
-      [ '/-/images/icon_180x180.png',                      'revalidate' ],
-      [ '/-/images/favicon.ico',                           'revalidate' ],
-      [ '/-/locales/build/en/translation-combined.json',   'revalidate' ],
-      [ '/-/transform/xform/some-id',                      'single-use' ],
-      [ '/-/submission/max-size/some-id',                  'single-use' ],
-      [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH',            'revalidate' ], // offline Form
+      [ '/-/preview/some-id',                              'single-use', 'enketo-general' ],
+      [ '/-/fonts/OpenSans-Bold-webfont.woff',             'revalidate', 'enketo-general' ],
+      [ '/-/fonts/OpenSans-Regular-webfont.woff',          'revalidate', 'enketo-general' ],
+      [ '/-/fonts/fontawesome-webfont.woff?v=4.6.2',       'immutable',  'enketo-general' ],
+      [ '/-/css/theme-kobo.css',                           'revalidate', 'enketo-general' ],
+      [ '/-/js/build/enketo-webform.js',                   'revalidate', 'enketo-general' ],
+      [ '/-/js/build/chunks/chunk-BKEADX6Q.js',            'immutable',  'enketo-general' ],
+      [ '/-/js/build/chunks/chunk-Q3Q473PS.js',            'immutable',  'enketo-general' ],
+      [ '/-/js/build/chunks/chunk-3RPRB7E5.js',            'immutable',  'enketo-general' ],
+      [ '/-/css/theme-kobo.print.css',                     'revalidate', 'enketo-general' ],
+      [ '/-/images/icon_180x180.png',                      'revalidate', 'enketo-general' ],
+      [ '/-/images/favicon.ico',                           'revalidate', 'enketo-general' ],
+      [ '/-/locales/build/en/translation-combined.json',   'revalidate', 'enketo-general' ],
+      [ '/-/transform/xform/some-id',                      'single-use', 'enketo-general' ],
+      [ '/-/submission/max-size/some-id',                  'single-use', 'enketo-general' ],
+      [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH',            'revalidate', 'enketo-general' ], // offline Form
       [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH?st=ieLWu5eDOZlx5LgYmigfSVo2tDVAyca3gaZs%24t3qJcPBLJmrnmzkzw5rH9pl%21OaJ',
-                                                           'revalidate' ], // offline public Form
-      [ '/-/x/fonts/OpenSans-Bold-webfont.woff',           'revalidate' ],
-      [ '/-/x/fonts/OpenSans-Regular-webfont.woff',        'revalidate' ],
-      [ '/-/x/fonts/fontawesome-webfont.woff?v=4.6.2',     'immutable'  ],
-      [ '/-/x/css/theme-kobo.css',                         'revalidate' ],
-      [ '/-/x/js/build/enketo-webform.js',                 'revalidate' ],
-      [ '/-/x/js/build/chunks/chunk-BKEADX6Q.js',          'immutable'  ],
-      [ '/-/x/js/build/chunks/chunk-Q3Q473PS.js',          'immutable'  ],
-      [ '/-/x/js/build/chunks/chunk-3RPRB7E5.js',          'immutable'  ],
-      [ '/-/x/css/theme-kobo.print.css',                   'revalidate' ],
-      [ '/-/x/images/icon_180x180.png',                    'revalidate' ],
-      [ '/-/x/images/favicon.ico',                         'revalidate' ],
-      [ '/-/x/locales/build/en/translation-combined.json', 'revalidate' ],
-      [ '/-/x/offline-app-worker.js',                      'revalidate' ],
-    ].forEach(([ path, expectedCacheStrategy ]) => {
+                                                           'revalidate', 'enketo-publicAccess' ], // offline public Form
+      [ '/-/x/fonts/OpenSans-Bold-webfont.woff',           'revalidate', 'enketo-general' ],
+      [ '/-/x/fonts/OpenSans-Regular-webfont.woff',        'revalidate', 'enketo-general' ],
+      [ '/-/x/fonts/fontawesome-webfont.woff?v=4.6.2',     'immutable',  'enketo-general' ],
+      [ '/-/x/css/theme-kobo.css',                         'revalidate', 'enketo-general' ],
+      [ '/-/x/js/build/enketo-webform.js',                 'revalidate', 'enketo-general' ],
+      [ '/-/x/js/build/chunks/chunk-BKEADX6Q.js',          'immutable',  'enketo-general' ],
+      [ '/-/x/js/build/chunks/chunk-Q3Q473PS.js',          'immutable',  'enketo-general' ],
+      [ '/-/x/js/build/chunks/chunk-3RPRB7E5.js',          'immutable',  'enketo-general' ],
+      [ '/-/x/css/theme-kobo.print.css',                   'revalidate', 'enketo-general' ],
+      [ '/-/x/images/icon_180x180.png',                    'revalidate', 'enketo-general' ],
+      [ '/-/x/images/favicon.ico',                         'revalidate', 'enketo-general' ],
+      [ '/-/x/locales/build/en/translation-combined.json', 'revalidate', 'enketo-general' ],
+      [ '/-/x/offline-app-worker.js',                      'revalidate', 'enketo-general' ],
+    ].forEach(([ path, expectedCacheStrategy, expectedCsp ]) => {
       [ 'GET', 'HEAD' ].forEach(method => {
         it(`${method} ${path} should be served with cache strategy: ${expectedCacheStrategy}`, async () => {
           // when
@@ -1182,7 +1182,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, expectedCacheStrategy);
           // and
-          assertSecurityHeaders(res, { csp:'enketo-general' });
+          assertSecurityHeaders(res, { csa:expectedCsp });
         });
       });
 
