@@ -27,7 +27,7 @@ BEGIN {
       ++errorCount;
       v = "!!!VALUE-MISSING: " k "!!!"
     }
-    subbed = subbed substr(remaining, 0, RSTART-1) v;
+    subbed = subbed substr(remaining, 1, RSTART-1) v;
     remaining = substr(remaining, RSTART + RLENGTH);
   }
   print subbed remaining;
