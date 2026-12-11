@@ -34,6 +34,20 @@ else
   log "  FAILED"
 fi
 
+log "should not substitute values within values"
+if diff <( \
+  SIMPLE="\${SUBVAL_1}" \
+  SUBVAL_1="\${SUBVAL_2}" \
+  SUBVAL_2="hi" \
+  ../../files/shared/envsub.awk \
+< good-example.in
+) good-example.subsub.expected; then
+  log "  OK"
+else
+  ((++failCount))
+  log "  FAILED"
+fi
+
 log "should correctly substitute provided SPECIAL values"
 if diff <( \
   SIMPLE="p&ssw0r/!$\"'" \
