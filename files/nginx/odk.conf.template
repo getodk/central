@@ -249,13 +249,20 @@ server {
   }
 
   # central-frontend
+  location /assets/ {
+    root /usr/share/nginx/html;
+    try_files $uri $uri/ =404;
+
+    add_header Content-Security-Policy "$spa_csp" always;
+    add_header X-Frame-Options "$spa_x_frame_options" always;
+    include /usr/share/odk/nginx/common-headers.conf;
+  }
   location / {
     root /usr/share/nginx/html;
     try_files $uri $uri/ "$spa_html$is_args$args";
 
     add_header Content-Security-Policy "$spa_csp" always;
     add_header X-Frame-Options "$spa_x_frame_options" always;
-
     include /usr/share/odk/nginx/common-headers.conf;
   }
 
