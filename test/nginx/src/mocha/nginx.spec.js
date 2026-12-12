@@ -1396,7 +1396,6 @@ function assertCacheStrategyApplied(res, expectedCacheStrategy) {
 function assertSecurityHeaders(res, { csp }) {
   assert.equal(res.headers.get('Referrer-Policy'), 'same-origin');
   assert.equal(res.headers.get('Strict-Transport-Security'), 'max-age=63072000');
-  assert.equal(res.headers.get('X-Frame-Options'), 'SAMEORIGIN');
   assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.equal(res.headers.get('X-Robots-Tag'), 'none');
 
@@ -1405,6 +1404,21 @@ function assertSecurityHeaders(res, { csp }) {
   if(!expectedCsp) assert.fail(`Tried to match unknown CSP '${csp}'`);
   assertCsp(res.headers.get('Content-Security-Policy'),             expectedCsp.block);
   assertCsp(res.headers.get('Content-Security-Policy-Report-Only'), expectedCsp.reportOnly);
+
+  // Ensure CSP's frame-ancestors and legacy X-Frame-Options headers are aligned:
+  const xFrameOptions = res.headers.get('X-Frame-Options');
+
+  if(expectedCsp.block === 'NOTE:FROM-BACKEND:block') {
+    return assert.equal(xFrameOptions, 'NOTE:FROM-BACKEND');
+  }
+
+  const frameAncestors = expectedCsp.block?.['frame-ancestors'];
+  switch(frameAncestors) {
+    case none: assert.equal(xFrameOptions, 'DENY');       break;
+    case self: assert.equal(xFrameOptions, 'SAMEORIGIN'); break;
+    case '*':  assert.isNull(xFrameOptions);              break;
+    default: throw new Error(`Unsupported frame-ancestors directive: ${frameAncestors}.  Either add support or change to a different value`);
+  }
 }
 
 function assertCsp(actual, expected) {

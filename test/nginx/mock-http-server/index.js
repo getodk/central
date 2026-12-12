@@ -24,8 +24,9 @@ app.use('/-/', (req, res, next) => {
   res.set('Cache-Control', 'public, max-age=0');
 
   // Set both CSP headers from enketo.  Eventually nginx should be confident to override both.
-  res.set('Content-Security-Policy',             `NOTE:FROM-BACKEND:block`);
-  res.set('Content-Security-Policy-Report-Only', `NOTE:FROM-BACKEND:reportOnly`);
+  res.set('Content-Security-Policy',             `NOTE:FROM-ENKETO:block`);
+  res.set('Content-Security-Policy-Report-Only', `NOTE:FROM-ENKETO:reportOnly`);
+  res.set('X-Frame-Options',                     'NOTE:FROM-ENKETO');
   next();
 });
 
@@ -97,6 +98,7 @@ app.get('/v1/oidc/callback', (req, res) => {
   // This endpoint is 100% responsible for its own headers.  Set both, and test they both get through.
   res.set('Content-Security-Policy',             `NOTE:FROM-BACKEND:block`);
   res.set('Content-Security-Policy-Report-Only', `NOTE:FROM-BACKEND:reportOnly`);
+  res.set('X-Frame-Options',                     'NOTE:FROM-BACKEND');
 
   res.send('OK');
 });
