@@ -70,6 +70,7 @@ if diff <( \
   WITH_SLASH="and i a \\ backslash" \
   WITH_MANY="0 \\ 1 \\ 2 \\ 3 \" a \" b \" c \\ 4 \\ 5 \\ 6 \" d \" e \" f" \
   ../../files/shared/envsub.awk \
+  -v mode=json \
 < good-example.json.in
 ) good-example.json.expected; then
   log "  OK"
