@@ -2,6 +2,10 @@ const { isIPv6 } = require('node:net');
 
 module.exports = request;
 
+const NO_BODY_STATUSES = [
+  304,
+];
+
 // Similar to fetch() but:
 //
 // 1. do not follow redirects
@@ -15,8 +19,11 @@ function request(url, { body, ...options }={}) {
       const req = getProtocolImplFrom(url).request({ ...options, ...preserve(url) }, res => {
         res.on('error', reject);
 
-        resolve(new Response(res, {
-          status: res.statusCode,
+        const status = res.statusCode;
+        const body = NO_BODY_STATUSES.includes(status) ? null : res;
+
+        resolve(new Response(body, {
+          status,
           statusText: res.statusMessage,
           headers: new Headers(res.headers),
         }));

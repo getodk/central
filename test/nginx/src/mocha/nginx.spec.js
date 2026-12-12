@@ -852,6 +852,47 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     assertSecurityHeaders(res, { csp:'backend-unmodified' });
   });
 
+  describe('304 response handling', () => {
+    [
+      [
+        '/v1/etag-headers/none-on-304',
+        res2 => {
+          assert.isNull(res2.headers.get('Content-Security-Policy'));
+          assert.isNull(res2.headers.get('Content-Security-Policy-Report-Only'));
+        },
+      ],
+      [
+        '/v1/etag-headers/same-on-304',
+        res2 => {
+          assertSecurityHeaders(res2, { csp:'backend-unmodified' });
+        },
+      ],
+      [
+        '/v1/etag-headers/diff-on-304',
+        res2 => {
+          assert.equal(res2.headers.get('Content-Security-Policy'),             '304-csp');
+          assert.equal(res2.headers.get('Content-Security-Policy-Report-Only'), '304-report-only');
+        },
+      ],
+    ].forEach(([ path, assert304headers ]) => {
+      it(`should not overwrite headers for path ${path}`, async () => {
+        // when
+        const res1 = await apiFetch(path);
+        // then
+        assert.equal(res1.status, 200);
+        assert.equal(await res1.text(), 'OK');
+        assertSecurityHeaders(res1, { csp:'backend-unmodified' });
+
+        // when
+        const res2 = await apiFetch(path, { headers:{ 'if-none-match':'some-etag' } });
+        // then
+        assert.equal(res2.status, 304);
+        assert.equal(await res2.text(), '');
+        assert304headers(res2);
+      });
+    });
+  });
+
   it('should set x-forwarded-proto header to "https"', async () => {
     // when
     const res = await apiFetch('/v1/reflect-headers');
