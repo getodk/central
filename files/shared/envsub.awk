@@ -22,6 +22,10 @@ BEGIN {
     k = substr(remaining, RSTART+2, RLENGTH-3);
     if(k in ENVIRON) {
       v = ENVIRON[k];
+      if (mode == "json") {
+        gsub(/\\/, "\\\\", v);
+        gsub(/"/, "\\\"", v);
+      }
     } else {
       print "ERR: var not defined on line " NR ": ${" k "}" > "/dev/stderr";
       ++errorCount;
