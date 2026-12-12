@@ -1,0 +1,6 @@
+{
+  "with quote": "i have a \" quote",
+  "with slash": "and i a \\ backslash",
+  "with many": "0 \\ 1 \\ 2 \\ 3 \" a \" b \" c \\ 4 \\ 5 \\ 6 \" d \" e \" f",
+  last_entry: true
+}
