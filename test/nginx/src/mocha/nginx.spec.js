@@ -88,6 +88,63 @@ const csp_formWrapperBase = {
   }),
 };
 
+const csp_enketoBase = {
+  block: allowGoogleTranslate({
+    'default-src': [
+      reportSample,
+      none,
+    ],
+    'connect-src': [
+      self,
+      'blob:',
+      'https://maps.googleapis.com/',
+      'https://maps.google.com/',
+      'https://maps.gstatic.com/mapfiles/',
+      'https://fonts.gstatic.com/',
+      'https://fonts.googleapis.com/',
+    ],
+    'font-src': [
+      self,
+      'https://fonts.gstatic.com/',
+    ],
+    'form-action': self,
+    'frame-ancestors': none,
+    'frame-src': none,
+    'img-src': [
+      'data:',
+      'blob:',
+      'jr:',
+      self,
+      'https://maps.google.com/maps/',
+      'https://maps.gstatic.com/mapfiles/',
+      'https://maps.googleapis.com/maps/',
+      'https://tile.openstreetmap.org/',
+    ],
+    'manifest-src': none,
+    'media-src': [
+      'blob:',
+      'jr:',
+      self,
+    ],
+    'object-src': none,
+    'script-src': [
+      reportSample,
+      unsafeInline,
+      self,
+      'https://maps.googleapis.com/maps/api/js/',
+      'https://maps.google.com/maps/',
+      'https://maps.google.com/maps-api-v3/api/js/',
+    ],
+    'style-src': [
+      unsafeInline,
+      self,
+      'https://fonts.googleapis.com/css',
+    ],
+    'style-src-attr': unsafeInline,
+    'report-uri': '/csp-report',
+  }),
+};
+
 const contentSecurityPolicies = {
   'backend-strict': {
     block: {
@@ -158,61 +215,19 @@ const contentSecurityPolicies = {
       'report-uri':     '/csp-report',
     }),
   },
-  enketo: {
-    block: allowGoogleTranslate({
-      'default-src': [
-        reportSample,
-        none,
-      ],
-      'connect-src': [
-        self,
-        'blob:',
-        'https://maps.googleapis.com/',
-        'https://maps.google.com/',
-        'https://maps.gstatic.com/mapfiles/',
-        'https://fonts.gstatic.com/',
-        'https://fonts.googleapis.com/',
-      ],
-      'font-src': [
-        self,
-        'https://fonts.gstatic.com/',
-      ],
-      'form-action': self,
+  'enketo-general': {
+    ...csp_enketoBase,
+    block: {
+      ...csp_enketoBase.block,
       'frame-ancestors': self,
-      'frame-src': none,
-      'img-src': [
-        'data:',
-        'blob:',
-        'jr:',
-        self,
-        'https://maps.google.com/maps/',
-        'https://maps.gstatic.com/mapfiles/',
-        'https://maps.googleapis.com/maps/',
-        'https://tile.openstreetmap.org/',
-      ],
-      'manifest-src': none,
-      'media-src': [
-        'blob:',
-        'jr:',
-        self,
-      ],
-      'object-src': none,
-      'script-src': [
-        reportSample,
-        unsafeInline,
-        self,
-        'https://maps.googleapis.com/maps/api/js/',
-        'https://maps.google.com/maps/',
-        'https://maps.google.com/maps-api-v3/api/js/',
-      ],
-      'style-src': [
-        unsafeInline,
-        self,
-        'https://fonts.googleapis.com/css',
-      ],
-      'style-src-attr': unsafeInline,
-      'report-uri': '/csp-report',
-    }),
+    },
+  },
+  'enketo-publicAccess': {
+    ...csp_enketoBase,
+    block: {
+      ...csp_enketoBase.block,
+      'frame-ancestors': '*',
+    },
   },
   'form-wrapper-general': { // web-forms, and the enketo iframe owner
     ...csp_formWrapperBase,
@@ -592,7 +607,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       // then
       assert.equal(res.status, 200);
       assert.equal(await res.text(), 'OK');
-      assertSecurityHeaders(res, { csp:'enketo' });
+      assertSecurityHeaders(res, { csp:'enketo-general' });
 
       // and
       await assertEnketoReceived(
@@ -674,14 +689,14 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
   });
 
   [
-    '/-/thanks',
-    '/-/connection',
-    '/-/login',
-    '/-/logout',
-    '/-/api',
-    '/-/preview',
-    '/-/edit/enketoid',
-  ].forEach(path => {
+    [ '/-/thanks',        'enketo-publicAccess' ],
+    [ '/-/connection',    'enketo-general' ],
+    [ '/-/login',         'enketo-general' ],
+    [ '/-/logout',        'enketo-general' ],
+    [ '/-/api',           'enketo-general' ],
+    [ '/-/preview',       'enketo-general' ],
+    [ '/-/edit/enketoid', 'enketo-general' ],
+  ].forEach(([ path, expectedCsp ]) => {
     it(`should not redirect ${path} to central-frontend`, async () => {
       // when
       const res = await apiFetch(path);
@@ -689,7 +704,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
       // then
       assert.equal(res.status, 200);
       assert.equal(await res.text(), 'OK');
-      assertSecurityHeaders(res, { csp:'enketo' });
+      assertSecurityHeaders(res, { csp:expectedCsp });
 
       // and
       await assertEnketoReceived(
@@ -959,6 +974,23 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     });
 
     [
+      '/enketo-passthrough/single/4af545d2ca0ed204b014e01a448c7a7449f7fe566e2547d16af4b90d56eba855?st=n5kCNKArC68sOMWUT%249By1mZqcuGJEn1CcITorrnRHRa2zzp5qKpuO8vbdHbhZNC&parentWindowOrigin=https%3A%2F%2Fstaging.getodk.cloud',
+
+      // fake public-access form URLs; ideally they would be detected correctly, but nginx's query param name matching is case-insensitive
+      '/enketo-passthrough/single/4af545d2ca0ed204b014e01a448c7a7449f7fe566e2547d16af4b90d56eba855?sT=n5kCNKArC68sOMWUT%249By1mZqcuGJEn1CcITorrnRHRa2zzp5qKpuO8vbdHbhZNC&parentWindowOrigin=https%3A%2F%2Fstaging.getodk.cloud',
+    ].forEach(path => {
+      it(`should add specific Content Security Policy restrictions for public-access enketo path: ${path}`, async () => {
+        // when
+        const res = await apiFetch(path);
+
+        // then
+        assert.equal(res.status, 200);
+        assert.equal(await res.text(), 'OK');
+        assertSecurityHeaders(res, { csp:'enketo-publicAccess' });
+      });
+    });
+
+    [
       '/projects/1/forms/MarkdownExamples', // no /preview
       '/projects/1/forms/preview/perview', // misspelt preview
       '/projects/3/forms/preview', // form named "preview", but not the actual preview path
@@ -1106,38 +1138,39 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
 
   describe('enketo caching', () => {
     [
-      [ '/-/preview/some-id',                              'single-use' ],
-      [ '/-/fonts/OpenSans-Bold-webfont.woff',             'revalidate' ],
-      [ '/-/fonts/OpenSans-Regular-webfont.woff',          'revalidate' ],
-      [ '/-/fonts/fontawesome-webfont.woff?v=4.6.2',       'immutable'  ],
-      [ '/-/css/theme-kobo.css',                           'revalidate' ],
-      [ '/-/js/build/enketo-webform.js',                   'revalidate' ],
-      [ '/-/js/build/chunks/chunk-BKEADX6Q.js',            'immutable'  ],
-      [ '/-/js/build/chunks/chunk-Q3Q473PS.js',            'immutable'  ],
-      [ '/-/js/build/chunks/chunk-3RPRB7E5.js',            'immutable'  ],
-      [ '/-/css/theme-kobo.print.css',                     'revalidate' ],
-      [ '/-/images/icon_180x180.png',                      'revalidate' ],
-      [ '/-/images/favicon.ico',                           'revalidate' ],
-      [ '/-/locales/build/en/translation-combined.json',   'revalidate' ],
-      [ '/-/transform/xform/some-id',                      'single-use' ],
-      [ '/-/submission/max-size/some-id',                  'single-use' ],
-      [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH',            'revalidate' ], // offline Form
+      [ '/-/preview/some-id',                              'single-use', 'enketo-general' ],
+      [ '/-/fonts/OpenSans-Bold-webfont.woff',             'revalidate', 'enketo-general' ],
+      [ '/-/fonts/OpenSans-Regular-webfont.woff',          'revalidate', 'enketo-general' ],
+      [ '/-/fonts/fontawesome-webfont.woff?v=4.6.2',       'immutable',  'enketo-general' ],
+      [ '/-/css/theme-kobo.css',                           'revalidate', 'enketo-general' ],
+      [ '/-/js/build/enketo-webform.js',                   'revalidate', 'enketo-general' ],
+      [ '/-/js/build/chunks/chunk-BKEADX6Q.js',            'immutable',  'enketo-general' ],
+      [ '/-/js/build/chunks/chunk-Q3Q473PS.js',            'immutable',  'enketo-general' ],
+      [ '/-/js/build/chunks/chunk-3RPRB7E5.js',            'immutable',  'enketo-general' ],
+      [ '/-/css/theme-kobo.print.css',                     'revalidate', 'enketo-general' ],
+      [ '/-/images/icon_180x180.png',                      'revalidate', 'enketo-general' ],
+      [ '/-/images/favicon.ico',                           'revalidate', 'enketo-general' ],
+      [ '/-/locales/build/en/translation-combined.json',   'revalidate', 'enketo-general' ],
+      [ '/-/transform/xform/some-id',                      'single-use', 'enketo-general' ],
+      [ '/-/submission/max-size/some-id',                  'single-use', 'enketo-general' ],
+      [ '/-/thanks',                                       'single-use', 'enketo-publicAccess' ],
+      [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH',            'revalidate', 'enketo-general' ], // offline Form
       [ '/-/x/0n1W082ZWvx1O7XDsmHNqfwSrIjeeIH?st=ieLWu5eDOZlx5LgYmigfSVo2tDVAyca3gaZs%24t3qJcPBLJmrnmzkzw5rH9pl%21OaJ',
-                                                           'revalidate' ], // offline public Form
-      [ '/-/x/fonts/OpenSans-Bold-webfont.woff',           'revalidate' ],
-      [ '/-/x/fonts/OpenSans-Regular-webfont.woff',        'revalidate' ],
-      [ '/-/x/fonts/fontawesome-webfont.woff?v=4.6.2',     'immutable'  ],
-      [ '/-/x/css/theme-kobo.css',                         'revalidate' ],
-      [ '/-/x/js/build/enketo-webform.js',                 'revalidate' ],
-      [ '/-/x/js/build/chunks/chunk-BKEADX6Q.js',          'immutable'  ],
-      [ '/-/x/js/build/chunks/chunk-Q3Q473PS.js',          'immutable'  ],
-      [ '/-/x/js/build/chunks/chunk-3RPRB7E5.js',          'immutable'  ],
-      [ '/-/x/css/theme-kobo.print.css',                   'revalidate' ],
-      [ '/-/x/images/icon_180x180.png',                    'revalidate' ],
-      [ '/-/x/images/favicon.ico',                         'revalidate' ],
-      [ '/-/x/locales/build/en/translation-combined.json', 'revalidate' ],
-      [ '/-/x/offline-app-worker.js',                      'revalidate' ],
-    ].forEach(([ path, expectedCacheStrategy ]) => {
+                                                           'revalidate', 'enketo-publicAccess' ], // offline public Form
+      [ '/-/x/fonts/OpenSans-Bold-webfont.woff',           'revalidate', 'enketo-general' ],
+      [ '/-/x/fonts/OpenSans-Regular-webfont.woff',        'revalidate', 'enketo-general' ],
+      [ '/-/x/fonts/fontawesome-webfont.woff?v=4.6.2',     'immutable',  'enketo-general' ],
+      [ '/-/x/css/theme-kobo.css',                         'revalidate', 'enketo-general' ],
+      [ '/-/x/js/build/enketo-webform.js',                 'revalidate', 'enketo-general' ],
+      [ '/-/x/js/build/chunks/chunk-BKEADX6Q.js',          'immutable',  'enketo-general' ],
+      [ '/-/x/js/build/chunks/chunk-Q3Q473PS.js',          'immutable',  'enketo-general' ],
+      [ '/-/x/js/build/chunks/chunk-3RPRB7E5.js',          'immutable',  'enketo-general' ],
+      [ '/-/x/css/theme-kobo.print.css',                   'revalidate', 'enketo-general' ],
+      [ '/-/x/images/icon_180x180.png',                    'revalidate', 'enketo-general' ],
+      [ '/-/x/images/favicon.ico',                         'revalidate', 'enketo-general' ],
+      [ '/-/x/locales/build/en/translation-combined.json', 'revalidate', 'enketo-general' ],
+      [ '/-/x/offline-app-worker.js',                      'revalidate', 'enketo-general' ],
+    ].forEach(([ path, expectedCacheStrategy, expectedCsp ]) => {
       [ 'GET', 'HEAD' ].forEach(method => {
         it(`${method} ${path} should be served with cache strategy: ${expectedCacheStrategy}`, async () => {
           // when
@@ -1150,7 +1183,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, expectedCacheStrategy);
           // and
-          assertSecurityHeaders(res, { csp:'enketo' });
+          assertSecurityHeaders(res, { csp:expectedCsp });
         });
       });
 
@@ -1166,7 +1199,7 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
           // and
           assertCacheStrategyApplied(res, 'single-use');
           // and
-          assertSecurityHeaders(res, { csp:'enketo' });
+          assertSecurityHeaders(res, { csp:expectedCsp });
         });
       });
     });
