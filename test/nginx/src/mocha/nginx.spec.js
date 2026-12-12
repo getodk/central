@@ -1172,6 +1172,39 @@ function standardTestSuite({ fetchHttp, fetchHttp6, apiFetch, apiFetch6, forward
     });
   });
 
+  describe('missing frontend assets', () => {
+    [
+      '/assets/file-not-present',
+      '/assets/file-not-present.css',
+      '/assets/file-not-present.js',
+      '/assets/file-not-present.woff2',
+      '/assets/sub-dir/file-not-present',
+      '/assets/sub-dir/file-not-present.css',
+      '/assets/sub-dir/file-not-present.js',
+      '/assets/sub-dir/file-not-present.woff2',
+    ].forEach(path => {
+      it(`should not cache a missing asset at: ${path}`, async () => {
+        // when
+        const res = await apiFetch(path);
+
+        // then
+        assert.equal(res.status, 404);
+        assert.equal(await res.text(), [
+          '<html>',
+          '<head><title>404 Not Found</title></head>',
+          '<body>',
+          '<center><h1>404 Not Found</h1></center>',
+          '<hr><center>nginx</center>',
+          '</body>',
+          '</html>',
+          '',
+        ].join('\r\n'));
+        // and
+        assertCacheStrategyApplied(res, null);
+      });
+    });
+  });
+
   describe('CSP reports', () => {
     beforeEach(() => Promise.all([
       resetSentryMock(),
@@ -1351,6 +1384,11 @@ function assertCacheStrategyApplied(res, expectedCacheStrategy) {
       assert.isFalse(res.headers.has('Vary'));
       assert.isFalse(res.headers.has('Pragma'));
       break;
+    case null:
+      assert.isFalse(res.headers.has('Cache-Control'));
+      assert.isFalse(res.headers.has('Vary'));
+      assert.isFalse(res.headers.has('Pragma'));
+      break;
     default: throw new Error(`Unrecognised cache strategy: ${expectedCacheStrategy}`);
   }
 }
@@ -1360,6 +1398,7 @@ function assertSecurityHeaders(res, { csp }) {
   assert.equal(res.headers.get('Strict-Transport-Security'), 'max-age=63072000');
   assert.equal(res.headers.get('X-Frame-Options'), 'SAMEORIGIN');
   assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(res.headers.get('X-Robots-Tag'), 'none');
 
 
   const expectedCsp = contentSecurityPolicies[csp];
