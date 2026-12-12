@@ -16,8 +16,10 @@ BEGIN {
 }
 
 {
-  while(match($0, /\$\{[A-Z_][A-Z_0-9]*\}/) > 0) {
-    k = substr($0, RSTART+2, RLENGTH-3);
+  subbed = ""
+  remaining = $0
+  while(match(remaining, /\$\{[A-Z_][A-Z_0-9]*\}/) > 0) {
+    k = substr(remaining, RSTART+2, RLENGTH-3);
     if(k in ENVIRON) {
       v = ENVIRON[k];
     } else {
@@ -25,9 +27,10 @@ BEGIN {
       ++errorCount;
       v = "!!!VALUE-MISSING: " k "!!!"
     }
-    gsub("\$\{" k "\}", v);
+    subbed = subbed substr(remaining, 1, RSTART-1) v;
+    remaining = substr(remaining, RSTART + RLENGTH);
   }
-  print $0;
+  print subbed remaining;
 }
 
 END {
