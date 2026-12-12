@@ -1,0 +1,6 @@
+{
+  "with quote": "${WITH_QUOTE}",
+  "with slash": "${WITH_SLASH}",
+  "with many": "${WITH_MANY}",
+  last_entry: true
+}

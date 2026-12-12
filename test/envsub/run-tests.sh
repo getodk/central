@@ -6,6 +6,8 @@ log() { echo >&2 "[test/envsub] $*"; }
 
 failCount=0
 
+# Happy Paths
+
 log "should correctly substitute provided values"
 if diff <( \
   SIMPLE=sv_simple \
@@ -62,6 +64,23 @@ else
   log "  FAILED"
 fi
 
+log "should correctly escape special chars in JSON"
+if diff <( \
+  WITH_QUOTE="i have a \" quote" \
+  WITH_SLASH="and i a \\ backslash" \
+  WITH_MANY="0 \\ 1 \\ 2 \\ 3 \" a \" b \" c \\ 4 \\ 5 \\ 6 \" d \" e \" f" \
+  ../../files/shared/envsub.awk \
+  -v mode=json \
+< good-example.json.in
+) good-example.json.expected; then
+  log "  OK"
+else
+  ((++failCount))
+  log "  FAILED"
+fi
+
+
+# Sad Paths
 
 log "should fail when asked to substitute undefined value"
 if ! ../../files/shared/envsub.awk <<<"\${NOT_DEFINED}" >/dev/null 2>/dev/null; then
@@ -87,6 +106,9 @@ elif ! diff "$err" bad-example.stderr.expected; then
 else
   log "  OK"
 fi
+
+
+# Tests complete.
 
 if [[ "$failCount" = 0 ]]; then
   log "All tests passed OK."
